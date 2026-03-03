@@ -1,0 +1,35 @@
+---
+title: "Getting Started with Next.js App Router"
+date: "2026-02-20"
+tags: ["Next.js", "React", "Tutorial"]
+description: "A practical guide to understanding the Next.js App Router, layouts, and server components."
+thumbnail: "/images/thumb-03.png"
+---
+
+## 소개
+
+Next.js App Router는 React 서버 컴포넌트를 기반으로 한 새로운 라우팅 패러다임입니다. `app/` 디렉터리 구조만으로 페이지, 레이아웃, 로딩 상태, 에러 경계를 선언적으로 구성할 수 있어 개발 경험이 크게 향상됩니다. 기존 Pages Router와 달리 파일 시스템이 곧 라우트가 되며, 중첩 레이아웃을 통해 공통 UI를 효율적으로 재사용할 수 있습니다.
+
+App Router의 가장 큰 특징은 기본적으로 모든 컴포넌트가 서버 컴포넌트라는 점입니다. 서버 컴포넌트는 번들 크기에 포함되지 않고 서버에서 실행되므로, 데이터베이스나 파일 시스템에 직접 접근할 수 있습니다. 클라이언트에서 실행해야 하는 컴포넌트만 `"use client"` 지시어를 선언해 클라이언트 컴포넌트로 전환하는 방식입니다.
+
+<figure>
+  <img src="/images/thumb-01.png" alt="Next.js App Router 구조 예시" />
+  <figcaption>Next.js App Router의 app/ 디렉터리 기반 라우팅 구조</figcaption>
+</figure>
+
+## 서버 컴포넌트와 클라이언트 컴포넌트
+
+서버 컴포넌트와 클라이언트 컴포넌트를 올바르게 구분하는 것이 App Router 개발의 핵심입니다. 데이터 페칭, 민감 정보 처리, 대용량 의존성은 서버에서 처리하고, 사용자 인터랙션이나 브라우저 API가 필요한 부분만 클라이언트로 내립니다.
+
+> "서버 컴포넌트는 단순히 성능 최적화 기법이 아니다. 서버와 클라이언트의 경계를 명확히 그음으로써 애플리케이션 아키텍처 자체를 개선하는 패러다임이다."
+>
+> — Sebastian Markbåge, React 코어 팀
+
+<figure>
+  <img src="/images/thumb-02.png" alt="서버와 클라이언트 컴포넌트 경계" />
+  <figcaption>서버 컴포넌트와 클라이언트 컴포넌트의 경계를 시각적으로 표현한 다이어그램</figcaption>
+</figure>
+
+## 마치며
+
+Next.js App Router는 처음에는 낯설게 느껴질 수 있지만, 서버와 클라이언트의 경계를 명확히 이해하고 나면 이전보다 훨씬 깔끔한 코드를 작성할 수 있습니다. 레이아웃 중첩, 서버 컴포넌트의 데이터 페칭, 정적 파라미터 생성 등 App Router의 기능을 하나씩 익혀가다 보면 풀스택 Next.js 개발의 진가를 체감하게 될 것입니다.

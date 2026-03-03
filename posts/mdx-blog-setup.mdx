@@ -1,0 +1,66 @@
+---
+title: "MDX 블로그 직접 만들어보기"
+date: "2026-02-04"
+tags: ["MDX", "Next.js"]
+description: "Next.js와 MDX로 나만의 블로그를 처음부터 만드는 과정을 단계별로 설명합니다."
+thumbnail: "/images/thumb-08.png"
+---
+
+## 소개
+
+MDX는 Markdown 안에 JSX를 사용할 수 있게 해주는 포맷입니다. 일반 마크다운의 간결한 문법을 그대로 유지하면서 React 컴포넌트를 삽입할 수 있어, 기술 블로그 콘텐츠 작성에 이상적입니다. 코드 블록, 커스텀 콜아웃, 인터랙티브 데모를 문서 안에 자연스럽게 녹여낼 수 있다는 점이 일반 마크다운과의 결정적인 차이입니다.
+
+Next.js App Router에서 MDX를 사용하는 방법은 여러 가지가 있지만, `next-mdx-remote/rsc`를 활용하면 Turbopack과의 호환성을 유지하면서 `rehype-pretty-code` 같은 플러그인을 유연하게 적용할 수 있습니다. 파일 시스템에서 `.mdx` 파일을 읽어 frontmatter를 파싱하고 HTML로 렌더링하는 전체 흐름을 직접 구성함으로써 블로그 동작 방식을 완전히 제어할 수 있습니다.
+
+
+<figure>
+  <img src="/images/thumb-09.png" alt="MDX 블로그 셋업 과정" />
+  <figcaption>Next.js와 MDX를 조합하면 강력한 정적 블로그를 빠르게 구축할 수 있습니다.</figcaption>
+</figure>
+## MDX 블로그의 핵심, frontmatter 설계
+
+frontmatter는 각 포스트의 메타데이터를 YAML 형식으로 저장하는 영역입니다. 잘 설계된 frontmatter는 목록 페이지, 태그 필터링, SEO 메타 태그 생성의 기반이 됩니다. 처음부터 필요한 필드를 충분히 정의해 두는 것이 나중에 기능을 확장할 때 유리합니다.
+
+> "블로그를 직접 만드는 것은 단순히 글을 쓰는 공간을 마련하는 것이 아니다. 그 과정 자체가 가장 훌륭한 프로젝트 학습이다."
+>
+> — 조쉬 코모, 개발자 교육자
+
+## MDX 블로그 구축 시 고려할 사항
+
+직접 MDX 블로그를 만들 때 미리 설계해 두면 좋은 기능들을 정리했습니다. 처음부터 완벽하게 구축하기보다는 핵심 기능부터 단계적으로 구현하는 것을 권장합니다.
+
+- 태그 기반 필터링으로 주제별 글 탐색을 지원하세요
+- 코드 블록 구문 강조는 `rehype-pretty-code`와 `shiki`를 조합하면 쉽게 구현됩니다
+- 클라이언트 사이드 검색은 `Fuse.js`로 빠르게 구현할 수 있습니다
+- `generateStaticParams`로 모든 포스트를 빌드 타임에 정적 생성하세요
+- `next/image`로 이미지 최적화, OG 이미지는 `@vercel/og`로 자동 생성할 수 있습니다
+
+```ts
+// lib/posts.ts — frontmatter 파싱 예시
+import fs from "fs";
+import path from "path";
+import matter from "gray-matter";
+
+export function getAllPosts() {
+  const postsDir = path.join(process.cwd(), "posts");
+  const files = fs.readdirSync(postsDir);
+
+  return files
+    .filter((f) => f.endsWith(".mdx"))
+    .map((filename) => {
+      const raw = fs.readFileSync(path.join(postsDir, filename), "utf-8");
+      const { data } = matter(raw);
+      return { slug: filename.replace(".mdx", ""), ...data };
+    })
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+```
+
+
+<figure>
+  <img src="/images/thumb-01.png" alt="MDX 컴포넌트 통합 예시" />
+  <figcaption>MDX를 통해 문서 안에 인터랙티브한 React 컴포넌트를 자유롭게 삽입할 수 있습니다.</figcaption>
+</figure>
+## 마치며
+
+MDX 블로그를 직접 구축하는 과정은 Next.js, 파일 시스템 API, 마크다운 생태계를 종합적으로 익힐 수 있는 훌륭한 프로젝트입니다. 완성된 블로그는 포트폴리오이자 기술 실험의 놀이터가 됩니다. 코드 한 줄 한 줄이 내 것인 블로그를 만들고, 그 위에 자신만의 글을 채워가는 경험은 그 자체로 값진 성장입니다.

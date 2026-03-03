@@ -1,0 +1,68 @@
+---
+title: "CSS 애니메이션으로 생동감 있는 UI 만들기"
+date: "2024-11-03"
+tags: ["CSS", "Tutorial"]
+description: "CSS transition과 animation 속성을 활용해 부드럽고 성능 좋은 UI 애니메이션을 구현하는 방법을 설명합니다."
+thumbnail: "/images/thumb-01.png"
+---
+
+## 소개
+
+CSS 애니메이션은 JavaScript 없이도 인터페이스에 움직임을 부여할 수 있는 강력한 도구입니다. 잘 설계된 애니메이션은 사용자가 상태 변화를 직관적으로 인지하도록 돕고, 전체적인 경험의 완성도를 높여줍니다. 특히 버튼 호버 효과, 모달 등장, 알림 메시지 표시 등 UI의 다양한 순간에 애니메이션이 활용됩니다.
+
+CSS에는 애니메이션을 구현하는 두 가지 핵심 방법이 있습니다. `transition`은 특정 속성이 변경될 때 그 변화를 시간에 걸쳐 부드럽게 표현하며, `animation`은 `@keyframes`를 통해 복잡한 다단계 동작을 정의할 수 있습니다. 두 방법 모두 순수 CSS만으로 구현할 수 있고 브라우저 지원 범위도 넓어 실무에서 안심하고 사용할 수 있습니다.
+
+
+<figure>
+  <img src="/images/thumb-02.png" alt="CSS 애니메이션의 keyframe 동작 원리" />
+  <figcaption>CSS 애니메이션은 keyframes를 활용해 요소의 상태 변화를 부드럽게 표현합니다.</figcaption>
+</figure>
+## transition과 animation의 차이
+
+`transition`은 요소의 CSS 속성 값이 변할 때 그 중간 과정을 자동으로 보간합니다. `hover`나 클래스 추가처럼 외부 트리거에 의해 발동되며, 시작과 끝만 정의하면 되기 때문에 간단한 효과에 적합합니다. 반면 `animation`은 `@keyframes`로 여러 중간 단계를 직접 정의하고, 반복 횟수나 방향, 재생 상태까지 세밀하게 제어할 수 있어 복잡한 연출에 유리합니다.
+
+> "좋은 애니메이션은 눈에 띄지 않는다. 사용자가 의식하지 못한 채 자연스럽게 흐름을 따라가도록 만드는 것이 최선이다."
+>
+> — 구글 Material Design 팀, 모션 디자인 가이드라인
+
+## 성능을 고려한 애니메이션 구현
+
+브라우저의 렌더링 파이프라인을 이해하면 성능 좋은 애니메이션을 만들 수 있습니다. 특히 다음 원칙을 지키면 프레임 드롭 없이 부드러운 60fps 애니메이션을 구현할 수 있습니다.
+
+- `transform`과 `opacity`만 애니메이션하면 레이아웃 재계산(reflow)을 피할 수 있습니다
+- `width`, `height`, `top`, `left` 변경은 레이아웃을 유발하므로 `transform`으로 대체하세요
+- `will-change: transform`으로 브라우저에 GPU 가속을 예고할 수 있지만 남용은 금물입니다
+- `animation-fill-mode: both`로 애니메이션 전후 상태를 자연스럽게 이어줄 수 있습니다
+- `prefers-reduced-motion` 미디어 쿼리로 애니메이션 민감 사용자를 배려하세요
+
+```css
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  animation: fadeInUp 0.4s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}
+```
+
+
+<figure>
+  <img src="/images/thumb-03.png" alt="transition과 animation 속성 비교" />
+  <figcaption>transition과 animation 속성을 적절히 활용하면 풍부한 인터랙션을 구현할 수 있습니다.</figcaption>
+</figure>
+## 마치며
+
+CSS 애니메이션은 UI의 완성도를 결정짓는 중요한 요소입니다. 화려함보다는 사용자의 시선을 자연스럽게 안내하는 목적성을 우선에 두고, 성능과 접근성을 함께 고려하며 구현하는 것이 중요합니다. `transition`으로 작은 인터랙션을 다듬고, `@keyframes`로 브랜드만의 개성 있는 모션을 만들어 보세요. 애니메이션이 주는 생동감은 사용자가 서비스를 기억하게 만드는 힘이 됩니다.

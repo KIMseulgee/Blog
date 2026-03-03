@@ -1,26 +1,105 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@variant dark (&:where(.dark, .dark *));
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
 }
 
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'PretendardVariable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Article body typography — matched to Figma */
+.article-body h2 {
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 600;
+  color: #101828;
+  margin-top: 3rem;
+  margin-bottom: 1.25rem;
+}
+.dark .article-body h2 { color: #fff; }
+
+.article-body h3 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  color: #101828;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+.dark .article-body h3 { color: #fff; }
+
+.article-body p,
+.article-body li {
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  color: #475467;
+}
+.dark .article-body p,
+.dark .article-body li { color: #9ca3af; }
+
+.article-body blockquote {
+  border-left: 2px solid #d0d5dd;
+  padding-left: 1.25rem;
+  margin: 3rem 0;
+  font-style: normal;
+}
+.article-body blockquote p {
+  font-size: 24px;
+  line-height: 36px;
+  font-weight: 500;
+  font-style: normal;
+  color: #101828;
+}
+.dark .article-body blockquote p { color: #fff; }
+
+.article-body img {
+  border-radius: 12px;
+  width: 100%;
+}
+
+.article-body figure {
+  margin: 3rem 0;
+}
+
+.article-body figcaption {
+  margin-top: 0.75rem;
+  font-size: 14px;
+  line-height: 20px;
+  color: #98a2b3;
+  text-align: center;
+}
+
+/* Code block styles from rehype-pretty-code */
+pre {
+  @apply overflow-x-auto rounded-lg p-4 text-sm;
+}
+
+[data-rehype-pretty-code-figure] {
+  @apply my-6;
+}
+
+[data-rehype-pretty-code-figure] pre {
+  @apply border border-gray-200 dark:border-gray-700;
+}
+
+[data-highlighted-line] {
+  @apply bg-blue-100 dark:bg-blue-900/30;
 }

@@ -1,0 +1,66 @@
+---
+title: "Next.js Image 컴포넌트로 이미지 최적화하기"
+date: "2026-02-10"
+tags: ["Next.js"]
+description: "next/image를 활용해 WebP 변환, lazy loading, 반응형 이미지를 자동으로 처리하는 방법."
+thumbnail: "/images/thumb-01.png"
+---
+
+## 소개
+
+이미지는 웹 페이지 전체 용량의 상당 부분을 차지하며, 로딩 성능에 직접적인 영향을 미칩니다. Next.js는 `next/image`의 `Image` 컴포넌트를 통해 이미지 최적화를 자동으로 처리해 줍니다. WebP나 AVIF 같은 현대적인 포맷으로의 변환, 뷰포트에 진입할 때만 로드하는 지연 로딩, 화면 크기에 맞는 최적 해상도 선택이 모두 별도 설정 없이 제공됩니다.
+
+`<img>` 태그를 직접 사용할 때와 달리 `Image` 컴포넌트는 `width`와 `height`를 명시적으로 요구해 레이아웃 시프트(CLS)를 방지합니다. 외부 도메인의 이미지를 사용하려면 `next.config.ts`의 `images.remotePatterns`에 해당 도메인을 등록해야 하는데, 이는 보안상 의도치 않은 도메인의 이미지 최적화를 막기 위한 안전장치입니다.
+
+
+<figure>
+  <img src="/images/thumb-02.png" alt="Next.js Image 컴포넌트 최적화" />
+  <figcaption>Next.js의 Image 컴포넌트는 자동으로 이미지를 최적화하여 웹 성능을 향상시킵니다.</figcaption>
+</figure>
+## priority와 fill 속성의 활용
+
+`Image` 컴포넌트의 두 가지 핵심 속성을 이해하면 대부분의 이미지 최적화 요구사항을 해결할 수 있습니다. `priority` 속성은 LCP(Largest Contentful Paint) 성능 지표에 직접적인 영향을 미치므로, 히어로 이미지나 화면 최상단에 배치되는 이미지에는 반드시 적용해야 합니다.
+
+> "이미지 최적화는 성능 개선에서 가장 빠른 효과를 볼 수 있는 영역이다. 올바른 포맷, 올바른 크기, 올바른 타이밍. 이 세 가지만 지켜도 Lighthouse 점수가 눈에 띄게 오른다."
+>
+> — Addy Osmani, Google 크롬 팀 엔지니어
+
+## Image 컴포넌트를 잘 활용하기 위한 체크리스트
+
+`next/image`를 실무에 적용할 때 놓치기 쉬운 사항들을 정리했습니다. 각 항목을 점검하면 이미지 관련 성능 문제를 대부분 예방할 수 있습니다.
+
+- 화면 상단에 보이는 이미지에는 `priority` 속성을 추가해 preload를 활성화하세요
+- 컨테이너에 꽉 채워야 하는 이미지는 `fill` 속성과 `object-fit: cover`를 조합하세요
+- `sizes` 속성으로 각 브레이크포인트에서 이미지가 차지하는 너비를 명시하면 불필요한 용량을 줄일 수 있습니다
+- `placeholder="blur"`와 `blurDataURL`로 이미지 로딩 중 블러 플레이스홀더를 표시하세요
+- 외부 이미지 도메인은 `next.config.ts`의 `remotePatterns`에 명시적으로 등록하세요
+
+```tsx
+import Image from "next/image";
+
+// 썸네일 카드 예시
+export function PostThumbnail({ src, alt }: { src: string; alt: string }) {
+  return (
+    <div className="relative aspect-video w-full overflow-hidden rounded-xl">
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+        className="object-cover"
+        placeholder="blur"
+        blurDataURL="data:image/png;base64,iVBORw0KGgo="
+      />
+    </div>
+  );
+}
+```
+
+
+<figure>
+  <img src="/images/thumb-03.png" alt="WebP 변환과 레이지 로딩" />
+  <figcaption>WebP 변환과 레이지 로딩을 통해 페이지 로드 시간을 크게 단축할 수 있습니다.</figcaption>
+</figure>
+## 마치며
+
+`next/image`는 단순한 이미지 태그의 래퍼가 아니라 성능 최적화를 위한 종합 솔루션입니다. 올바른 속성을 적용하는 것만으로 Core Web Vitals 점수를 크게 개선할 수 있습니다. 새 프로젝트를 시작할 때부터 `<img>` 대신 `Image` 컴포넌트를 기본으로 사용하는 습관을 들이면 성능 걱정을 크게 줄일 수 있습니다.

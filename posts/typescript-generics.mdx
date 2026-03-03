@@ -1,0 +1,68 @@
+---
+title: "TypeScript 제네릭 완전 정복"
+date: "2024-04-22"
+tags: ["TypeScript", "JavaScript", "Tutorial"]
+description: "TypeScript 제네릭의 개념부터 고급 활용법까지, 재사용 가능하고 타입 안전한 코드를 작성하는 방법을 설명합니다."
+thumbnail: "/images/thumb-01.png"
+---
+
+## 소개
+
+제네릭(Generics)은 TypeScript에서 타입을 매개변수처럼 다룰 수 있게 해주는 기능입니다. 함수나 클래스, 인터페이스를 정의할 때 구체적인 타입 대신 타입 변수를 사용함으로써, 호출 시점에 타입을 결정하는 유연한 코드를 작성할 수 있습니다. `any`를 사용하면 타입 안전성이 사라지지만, 제네릭을 사용하면 유연성과 타입 안전성을 동시에 확보할 수 있습니다.
+
+제네릭의 가장 기본적인 형태는 `function identity<T>(arg: T): T { return arg; }`입니다. 꺾쇠괄호 안의 `T`가 타입 매개변수이며, 함수를 호출할 때 타입을 명시하거나 TypeScript의 타입 추론에 의해 자동으로 결정됩니다. `Array<T>`, `Promise<T>`, `Map<K, V>` 등 TypeScript 표준 라이브러리 곳곳에서 제네릭이 활용되고 있습니다.
+
+
+<figure>
+  <img src="/images/thumb-02.png" alt="TypeScript 제네릭 타입 구조" />
+  <figcaption>제네릭을 활용하면 다양한 타입에 재사용 가능한 유연한 함수와 컴포넌트를 만들 수 있습니다.</figcaption>
+</figure>
+## 제네릭 제약으로 타입 범위 제한하기
+
+`extends` 키워드를 사용한 제네릭 제약은 타입 매개변수가 특정 구조를 가지도록 강제합니다. 이를 통해 타입 매개변수로 넘어온 값에 특정 속성이 존재함을 보장하면서 타입 안전하게 접근할 수 있습니다.
+
+> "제네릭은 처음에는 복잡해 보이지만, 결국 하나의 단순한 아이디어에서 출발한다. 타입도 값처럼 매개변수로 전달할 수 있다는 것이다."
+>
+> — 앤더스 헤일스버그, TypeScript 수석 설계자
+
+## 제네릭을 활용하는 실전 패턴
+
+제네릭은 단순한 타입 변수를 넘어 다양한 패턴에서 활용됩니다. 이 패턴들을 익히면 라이브러리 수준의 재사용 가능한 코드를 작성할 수 있습니다.
+
+- `<T extends object>`처럼 제약을 걸어 런타임 오류를 컴파일 단계에서 미리 방지하세요
+- `<T extends keyof U>`로 객체의 키를 타입 안전하게 접근하는 유틸리티 함수를 만들 수 있습니다
+- 조건부 타입 `T extends U ? X : Y`와 제네릭을 결합해 정교한 타입 변환 로직을 표현하세요
+- 여러 타입 매개변수 `<K, V>`를 활용해 Map이나 Pair 같은 제네릭 자료구조를 정의할 수 있습니다
+- 기본값 제네릭 `<T = string>`으로 타입 인자를 생략 가능하게 만들어 API 편의성을 높이세요
+
+```ts
+// 제네릭 API 응답 래퍼
+interface ApiResponse<T> {
+  data: T;
+  status: number;
+  message: string;
+}
+
+async function fetchData<T>(url: string): Promise<ApiResponse<T>> {
+  const response = await fetch(url);
+  const json = await response.json();
+  return {
+    data: json as T,
+    status: response.status,
+    message: response.ok ? "success" : "error",
+  };
+}
+
+// 타입 추론이 자동으로 동작
+const result = await fetchData<User>("/api/user/1");
+console.log(result.data.name); // User 타입으로 자동 인식
+```
+
+
+<figure>
+  <img src="/images/thumb-03.png" alt="제네릭 제약 조건과 활용 패턴" />
+  <figcaption>제네릭 제약 조건을 통해 타입 안전성을 유지하면서도 코드의 재사용성을 높일 수 있습니다.</figcaption>
+</figure>
+## 마치며
+
+제네릭은 처음에는 낯설지만, 한 번 익혀두면 코드의 재사용성과 타입 안전성을 동시에 높일 수 있는 강력한 도구입니다. 기존 코드에서 `any`를 발견하면 제네릭으로 대체하는 연습을 해보세요. 제네릭, 제약, 조건부 타입을 능숙하게 다루게 되면 TypeScript의 진정한 힘을 체감할 수 있습니다.

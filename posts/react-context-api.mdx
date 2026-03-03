@@ -1,0 +1,64 @@
+---
+title: "React Context API로 전역 상태 관리하기"
+date: "2024-03-18"
+tags: ["React", "JavaScript", "Tutorial"]
+description: "React Context API를 사용해 props drilling 없이 컴포넌트 간 상태를 공유하는 방법을 소개합니다."
+thumbnail: "/images/thumb-04.png"
+---
+
+## 소개
+
+React 애플리케이션이 복잡해질수록 여러 컴포넌트에서 공통으로 사용하는 데이터를 어떻게 관리할지가 중요한 과제가 됩니다. 부모에서 자식으로 props를 계속 내려주는 "props drilling"은 컴포넌트 계층이 깊어질수록 코드를 이해하고 유지보수하기 어렵게 만듭니다. React의 기본 내장 도구인 Context API는 이 문제를 해결하기 위해 설계되었습니다.
+
+Context를 사용하려면 먼저 `React.createContext()`로 Context 객체를 생성합니다. 그다음 `Context.Provider`로 공유할 값을 감싸면, Provider 하위의 모든 컴포넌트에서 `useContext` 훅을 통해 해당 값에 접근할 수 있습니다. 인증 정보, 테마, 언어 설정처럼 애플리케이션 전반에서 필요한 데이터를 관리하기에 적합합니다.
+
+
+<figure>
+  <img src="/images/thumb-05.png" alt="React Context API 데이터 흐름" />
+  <figcaption>Context API는 컴포넌트 트리 전체에 데이터를 효율적으로 전달합니다.</figcaption>
+</figure>
+## Context 사용 시 성능 주의사항
+
+Context의 값이 변경되면 해당 Context를 구독하는 모든 컴포넌트가 리렌더링됩니다. 이 특성을 이해하지 못하면 불필요한 렌더링이 발생해 성능 문제로 이어질 수 있습니다. Context를 올바르게 설계하는 것이 중요한 이유입니다.
+
+> "Context는 전역 상태의 만병통치약이 아니다. 자주 변경되는 데이터와 드물게 변경되는 데이터를 분리하고, 각각에 맞는 도구를 선택하는 것이 현명하다."
+>
+> — 댄 아브라모프, React 코어 팀 전 멤버
+
+## Context를 효과적으로 사용하는 방법
+
+Context를 올바르게 활용하기 위한 설계 원칙과 패턴을 정리했습니다. 이 원칙들을 따르면 불필요한 리렌더링 없이 전역 상태를 깔끔하게 관리할 수 있습니다.
+
+- Context를 역할별로 분리하세요. 사용자 정보, 테마, 알림을 하나의 Context에 몰지 마세요
+- `useMemo`로 Context 값을 메모이제이션하면 불필요한 리렌더링을 방지할 수 있습니다
+- Context 소비 로직은 커스텀 훅으로 감싸 사용 편의성과 테스트 용이성을 높이세요
+- 자주 변경되는 전역 상태는 Zustand, Jotai 같은 외부 라이브러리 도입을 검토하세요
+- Provider를 필요한 컴포넌트 트리의 가장 가까운 상위에만 배치해 영향 범위를 최소화하세요
+
+```tsx
+// contexts/AuthContext.tsx
+const AuthContext = createContext<AuthContextType | null>(null);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+
+  const value = useMemo(() => ({ user, setUser }), [user]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
+  return ctx;
+}
+```
+
+
+<figure>
+  <img src="/images/thumb-06.png" alt="Provider와 Consumer 패턴" />
+  <figcaption>Provider와 Consumer를 적절히 활용하면 prop drilling 문제를 깔끔하게 해결할 수 있습니다.</figcaption>
+</figure>
+## 마치며
+
+Context API는 외부 라이브러리 없이도 전역 상태를 효과적으로 관리할 수 있는 강력한 도구입니다. 테마, 인증, 언어 설정처럼 변경이 드문 전역 데이터에는 Context가 최적입니다. 그러나 상태 변경이 빈번하거나 로직이 복잡해지면 전용 상태 관리 라이브러리를 함께 고려해야 합니다. 프로젝트 규모와 요구사항에 맞는 도구를 선택하는 것이 가장 중요합니다.

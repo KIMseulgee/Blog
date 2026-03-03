@@ -1,0 +1,67 @@
+---
+title: "Next.js 미들웨어로 요청 제어하기"
+date: "2024-09-25"
+tags: ["Next.js", "TypeScript"]
+description: "Next.js Middleware를 활용해 인증, 리다이렉트, 요청 헤더 조작 등 엣지에서 요청을 처리하는 방법을 알아봅니다."
+thumbnail: "/images/thumb-02.png"
+---
+
+## 소개
+
+Next.js 미들웨어는 요청이 완료되기 전에 서버 코드를 실행할 수 있는 기능입니다. Vercel의 엣지 런타임 위에서 동작하기 때문에 사용자와 가장 가까운 위치에서 처리되어 지연 시간이 최소화됩니다. 인증 확인, 국제화 처리, 지역 기반 리다이렉트, A/B 테스트 등 페이지가 렌더링되기 전에 처리해야 하는 로직에 적합합니다.
+
+프로젝트 루트에 `middleware.ts` 파일을 생성하면 자동으로 활성화됩니다. 미들웨어 함수는 `NextRequest`를 인자로 받고 `NextResponse`를 반환합니다. `NextResponse.next()`로 요청을 통과시키거나, `NextResponse.redirect()`로 다른 URL로 보내거나, `NextResponse.rewrite()`로 URL을 유지하면서 다른 경로의 콘텐츠를 제공하는 등 다양한 방식으로 요청을 제어할 수 있습니다.
+
+
+<figure>
+  <img src="/images/thumb-03.png" alt="Next.js 미들웨어 요청 처리 흐름" />
+  <figcaption>Next.js 미들웨어는 요청이 완료되기 전에 코드를 실행하여 응답을 제어합니다.</figcaption>
+</figure>
+## 인증 처리에 미들웨어 활용하기
+
+미들웨어는 인증 게이트웨이로 활용하기에 매우 적합합니다. 보호된 경로에 접근하기 전에 토큰을 검증하고, 유효하지 않으면 로그인 페이지로 리다이렉트하는 로직을 중앙에서 관리할 수 있습니다. 각 페이지마다 인증 체크를 반복할 필요가 없어 코드의 일관성이 높아집니다.
+
+> "미들웨어는 애플리케이션의 진입 경비원이다. 모든 요청이 통과하는 단 하나의 지점에서 인증, 로깅, 변환을 처리할 수 있다."
+>
+> — Lee Robinson, Vercel 개발자 경험 담당 부사장
+
+## 미들웨어 설계 시 고려할 사항
+
+미들웨어를 효과적으로 활용하기 위해 알아두어야 할 제약과 패턴이 있습니다. 특히 엣지 런타임의 제한 사항을 미리 파악하면 설계 단계에서 올바른 결정을 내릴 수 있습니다.
+
+- `matcher` 설정으로 미들웨어를 실행할 경로를 정적 파일 제외 등 세밀하게 제어하세요
+- 엣지 런타임에서는 Node.js 전용 모듈과 파일 시스템 API를 사용할 수 없습니다
+- JWT 검증처럼 가벼운 인증은 미들웨어에서, 데이터베이스 쿼리는 서버 컴포넌트나 API 라우트에서 처리하세요
+- 요청·응답 헤더를 수정해 보안 헤더를 일괄 적용하거나 서버 컴포넌트에 컨텍스트를 전달할 수 있습니다
+- `NextResponse.rewrite()`로 URL 구조를 변경하지 않고 다국어 콘텐츠를 제공하는 i18n 라우팅을 구현할 수 있습니다
+
+```ts
+// middleware.ts
+import { NextRequest, NextResponse } from "next/server";
+
+export function middleware(request: NextRequest) {
+  const token = request.cookies.get("auth-token")?.value;
+  const isProtected = request.nextUrl.pathname.startsWith("/dashboard");
+
+  if (isProtected && !token) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("from", request.nextUrl.pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};
+```
+
+
+<figure>
+  <img src="/images/thumb-04.png" alt="미들웨어 인증 패턴" />
+  <figcaption>미들웨어를 활용한 인증 처리는 보안과 사용자 경험을 동시에 향상시킵니다.</figcaption>
+</figure>
+## 마치며
+
+Next.js 미들웨어는 엣지에서 요청을 제어하는 강력한 도구입니다. 인증, 리다이렉트, 헤더 조작 같은 횡단 관심사를 한 곳에서 처리함으로써 개별 페이지 코드를 간결하게 유지할 수 있습니다. 엣지 런타임의 제약을 이해하고 역할에 맞는 로직을 배치하는 것이 미들웨어 설계의 핵심입니다.

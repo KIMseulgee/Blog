@@ -1,0 +1,77 @@
+---
+title: "Tailwind CSS 실전 팁 모음"
+date: "2026-02-18"
+tags: ["CSS", "Tailwind"]
+description: "Tailwind CSS를 더 효율적으로 사용하는 실전 팁을 정리했습니다."
+thumbnail: "/images/thumb-07.png"
+---
+
+## 소개
+
+Tailwind CSS는 유틸리티 클래스 기반의 CSS 프레임워크로, 별도의 CSS 파일 없이 HTML과 JSX 안에서 스타일을 직접 작성하는 방식입니다. 처음에는 긴 클래스 목록이 낯설게 느껴질 수 있지만, 익숙해지면 컴포넌트 파일을 벗어나지 않고 빠르게 UI를 구성할 수 있습니다. 특히 Next.js, React 기반 프로젝트에서 Tailwind는 사실상 표준 스타일링 솔루션으로 자리잡았습니다.
+
+Tailwind CSS v4에서는 설정 파일 방식이 크게 바뀌었습니다. 기존의 `tailwind.config.ts` 대신 `globals.css` 파일 안에서 `@import "tailwindcss"`와 `@plugin`, `@theme` 지시어로 모든 설정을 처리합니다. 이 변화로 설정이 CSS 파일에 집중되어 더 직관적인 구성이 가능해졌습니다.
+
+
+<figure>
+  <img src="/images/thumb-08.png" alt="Tailwind CSS 유틸리티 클래스 예시" />
+  <figcaption>Tailwind의 유틸리티 클래스를 조합하면 별도의 CSS 없이도 아름다운 UI를 구현할 수 있습니다.</figcaption>
+</figure>
+## 조건부 클래스를 깔끔하게 관리하는 방법
+
+React에서 Tailwind를 사용할 때 가장 흔히 만나는 과제는 조건에 따라 다른 클래스를 적용하는 것입니다. 단순한 삼항 연산자로 해결할 수 있지만, 조건이 여러 개가 되면 코드가 지저분해집니다. `clsx` 또는 `tailwind-merge`를 사용하면 이 문제를 우아하게 해결할 수 있습니다.
+
+> "Tailwind CSS의 핵심 철학은 제약 안에서의 자유다. 미리 정의된 디자인 토큰 안에서 작업함으로써 일관된 디자인 시스템을 자연스럽게 구축하게 된다."
+>
+> — 아담 워든, Tailwind CSS 창시자
+
+## 생산성을 높이는 Tailwind 실전 팁
+
+실무에서 유용하게 활용되는 Tailwind CSS 팁들을 정리했습니다. 하나씩 적용해 보면 개발 속도와 코드 품질이 함께 향상됩니다.
+
+- `clsx`와 `tailwind-merge`를 조합한 `cn()` 유틸리티 함수로 조건부 클래스를 깔끔하게 관리하세요
+- `@apply`는 반복되는 유틸리티 조합을 컴포넌트 클래스로 추출할 때 신중하게 사용하세요
+- `group`과 `peer` 변형으로 부모·형제 요소의 상태에 따른 스타일을 CSS만으로 구현할 수 있습니다
+- `@theme` 블록에서 커스텀 색상, 폰트, 간격 토큰을 CSS 변수로 정의해 디자인 시스템을 구성하세요
+- VSCode Tailwind CSS IntelliSense 확장을 설치하면 클래스 자동완성과 미리보기가 제공됩니다
+
+```tsx
+import { clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+function cn(...inputs: Parameters<typeof clsx>) {
+  return twMerge(clsx(inputs));
+}
+
+function Button({
+  variant = "primary",
+  className,
+  children,
+}: {
+  variant?: "primary" | "secondary";
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      className={cn(
+        "rounded-lg px-4 py-2 font-medium transition-colors",
+        variant === "primary" && "bg-blue-600 text-white hover:bg-blue-700",
+        variant === "secondary" && "bg-gray-100 text-gray-900 hover:bg-gray-200",
+        className
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+```
+
+
+<figure>
+  <img src="/images/thumb-09.png" alt="Tailwind 반응형 디자인 패턴" />
+  <figcaption>Tailwind의 반응형 접두사를 활용하면 모바일부터 데스크탑까지 유연한 레이아웃을 만들 수 있습니다.</figcaption>
+</figure>
+## 마치며
+
+Tailwind CSS는 익숙해질수록 생산성이 극적으로 높아지는 도구입니다. 유틸리티 클래스를 외우는 것보다 IntelliSense를 활용하고, 반복 패턴을 컴포넌트로 추출하는 습관을 들이는 것이 중요합니다. `cn()` 유틸리티 함수와 `group`, `peer` 변형을 마스터하면 Tailwind로 표현하지 못하는 UI가 거의 없어집니다.
