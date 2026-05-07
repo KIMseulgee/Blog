@@ -6,7 +6,6 @@ import ThemeToggle from "./ThemeToggle";
 
 const NAV_LINKS = [
   { href: "/blog", label: "블로그" },
-  { href: "/tags", label: "태그" },
   { href: "/search", label: "검색" },
 ];
 

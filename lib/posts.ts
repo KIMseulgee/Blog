@@ -3,6 +3,13 @@ import path from "path";
 import matter from "gray-matter";
 
 const postsDirectory = path.join(process.cwd(), "posts");
+const orderFile = path.join(process.cwd(), "data/post-order.json");
+
+function getCustomOrder(): string[] {
+  if (!fs.existsSync(orderFile)) return [];
+  try { return JSON.parse(fs.readFileSync(orderFile, "utf8")).order ?? []; }
+  catch { return []; }
+}
 
 export interface PostMeta {
   slug: string;
@@ -40,7 +47,16 @@ export function getAllPosts(): PostMeta[] {
     } as PostMeta;
   });
 
-  return posts.sort((a, b) => (a.date < b.date ? 1 : -1));
+  const order = getCustomOrder();
+  if (order.length === 0) return posts.sort((a, b) => (a.date < b.date ? 1 : -1));
+
+  const orderMap = new Map(order.map((slug, i) => [slug, i]));
+  return posts.sort((a, b) => {
+    const ai = orderMap.has(a.slug) ? orderMap.get(a.slug)! : order.length;
+    const bi = orderMap.has(b.slug) ? orderMap.get(b.slug)! : order.length;
+    if (ai !== bi) return ai - bi;
+    return a.date < b.date ? 1 : -1; // 순서 없는 항목은 날짜순
+  });
 }
 
 export function getPostBySlug(slug: string): Post | null {
